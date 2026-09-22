@@ -18,7 +18,7 @@ void updateMarquee(std::string newText, std::string* marquee)
 
 int main (){
 
-    std::vector<std::string> developers = {"De La Cruz, Juan", "Santos, Alex"};
+    std::vector<std::string> developers = {"Hizon, Allen", "Infante, Charles", "Luna, Jacoba", "Marquez, Miguel"};
     std::vector<std::string> commands = {"help - displays the commands and its description",
                                             "start_marquee - starts the marquee \"animation\"",
                                             "stop_marquee - stops the marquee \"animation\"",
@@ -37,7 +37,7 @@ int main (){
     }
     std::cout << '\n';
 
-    std::cout << "Version data: 2026-09-18" << '\n';
+    std::cout << "Version date: 2026-09-18" << '\n';
     // greet until here
 
     // input loop from here
@@ -56,7 +56,7 @@ int main (){
         std::cout << PROMPT;
         std::getline(std::cin, input);
 
-        spaceIndex = input.find(' ');
+        spaceIndex = input.find(' '); // somewhat unsure what this is for 
 
         if (input == "help")
         {
