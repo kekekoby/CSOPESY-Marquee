@@ -79,8 +79,34 @@ int main (){
             std::cout << "Marquee stopped.\n";
         }
 
-        else if (input.substr(0,8) == "set_speed"){
+        else if (input.substr(0,9) == "set_speed"){
+            if (input.size() > 9 && input[9] == ' ')
+            {
+                if (input.size > 10)
+                {
+                    std:string speedParameter = input.substr(10);
+                    bool isNumber = true; // TODO: check if inpt is num
 
+                    if (isNumber)
+                    {
+                        refreshSpeed = std::stoi(speedParameter);
+                        std::cout << "Marquee speed set to: " << refreshSpeed << "ms\n";
+                    }
+
+                    else 
+                    {
+                        std::cout << "Error: Input must be a proper non-negative number.";
+                    }
+                }
+                else
+                {
+                    std::cout << NO_TEXT;
+                }
+            }
+            else
+            {
+                std::cout << NO_TEXT;
+            }
         }
 
         else if (input.substr(0, 8) == "set_text")
