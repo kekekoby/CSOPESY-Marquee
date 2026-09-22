@@ -62,8 +62,6 @@ int main (){
         std::cout << PROMPT;
         std::getline(std::cin, input);
 
-        spaceIndex = input.find(' '); // somewhat unsure what this is for 
-
         if (input == "help")
         {
             displayCommands(commands);
