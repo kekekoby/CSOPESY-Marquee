@@ -80,9 +80,9 @@ int main (){
         else if (input.substr(0,9) == "set_speed"){
             if (input.size() > 9 && input[9] == ' ')
             {
-                if (input.size > 10)
+                if (input.size() > 10)
                 {
-                    std:string speedParameter = input.substr(10);
+                    std::string speedParameter = input.substr(10);
                     bool isNumber = true; // TODO: check if inpt is num
 
                     if (isNumber)
