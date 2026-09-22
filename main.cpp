@@ -46,6 +46,12 @@ int main (){
     std::string setTextParameter = "none given yet";
     int spaceIndex = -1;
     bool exitFlag = true;
+
+    // state variables
+    bool marqueeRunning = false;
+    int refreshSpeed = 1000; // ms
+
+    // string outputs
     const std::string PROMPT = "\nCommand> ";
     const std::string INVALID = "Error: Command detected invalid!\n";
     const std::string NO_SPACE = "Error: Space expected after command!\n";
@@ -61,6 +67,14 @@ int main (){
         if (input == "help")
         {
             displayCommands(commands);
+        }
+        else if (input == "start_marquee"){
+            marqueeRunning = true;
+            std::cout << "Marquee started.\n";
+        }
+        else if (input == "stop_marquee"){
+            marqueeRunning = false;
+            std::cout << "Marquee stopped.\n";
         }
         else if (input.substr(0, 9) == "set_text ")
         {
