@@ -68,34 +68,46 @@ int main (){
         {
             displayCommands(commands);
         }
+
         else if (input == "start_marquee"){
             marqueeRunning = true;
             std::cout << "Marquee started.\n";
         }
+
         else if (input == "stop_marquee"){
             marqueeRunning = false;
             std::cout << "Marquee stopped.\n";
         }
-        else if (input.substr(0, 9) == "set_text ")
+
+        else if (input.substr(0,8) == "set_speed"){
+
+        }
+
+        else if (input.substr(0, 8) == "set_text")
         {
-            if (input.size() > 9)
+            if (input.size() > 8 && input[8] == ' ')
             {
-                setTextParameter = input.substr(9);
-                updateMarquee(setTextParameter, &marquee);
+                if (input.size() > 9)
+                {
+                    setTextParameter = input.substr(9);
+                    updateMarquee(setTextParameter, &marquee);
+                }
+                else
+                {
+                    std::cout << NO_TEXT;
+                }
             }
             else
             {
-                std::cout << NO_TEXT;
+                std::cout << NO_SPACE;
             }
         }
-        else if (input.substr(0, 8) == "set_text")
-        {
-            std::cout << NO_SPACE;
-        }
+
         else if (input == "exit")
         {
             exitFlag = false;
         }
+
         else
         {
             std::cout << INVALID;
