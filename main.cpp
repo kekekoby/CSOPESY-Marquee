@@ -42,12 +42,11 @@ int main (){
 
     // input loop from here
     std::string input;
-    std::string marquee = "not set yet";
     std::string setTextParameter = "none given yet";
-    int spaceIndex = -1;
     bool exitFlag = true;
 
     // state variables
+    std::string marquee = "not set yet";
     bool marqueeRunning = false;
     int refreshSpeed = 1000; // ms
 
@@ -56,6 +55,8 @@ int main (){
     const std::string INVALID = "Error: Command detected invalid!\n";
     const std::string NO_SPACE = "Error: Space expected after command!\n";
     const std::string NO_TEXT = "Error: Input expected for this command!\n";
+    const std::string TOO_BIG = "Error: Number is too big!\n";
+    const std::string NOT_POSITIVE = "Error: Input must be a proper non-negative number.\n";
 
     do
     {
@@ -77,24 +78,39 @@ int main (){
             std::cout << "Marquee stopped.\n";
         }
 
-        else if (input.substr(0,9) == "set_speed"){
+        else if (input.substr(0, 9) == "set_speed"){
             if (input.size() > 9 && input[9] == ' ')
             {
                 if (input.size() > 10)
                 {
                     std::string speedParameter = input.substr(10);
-                    bool isNumber = true; // TODO: check if inpt is num
+                    size_t nonNumIndex;
 
-                    if (isNumber)
+                    try
                     {
-                        refreshSpeed = std::stoi(speedParameter);
-                        std::cout << "Marquee speed set to: " << refreshSpeed << "ms\n";
-                    }
+                        refreshSpeed = std::stoi(speedParameter, &nonNumIndex);
 
-                    else 
-                    {
-                        std::cout << "Error: Input must be a proper non-negative number.";
+                        if (nonNumIndex != speedParameter.size())
+                        {
+                            std::cout << INVALID;
+                        }
+                        else if (refreshSpeed < 0)
+                        {
+                            std::cout << NOT_POSITIVE;
+                        }
+                        else
+                        {
+                            std::cout << "Marquee speed set to: " << refreshSpeed << "ms\n";
+                        }   
                     }
+                    catch (const std::invalid_argument&)
+                    {
+                        std::cout << INVALID;
+                    }
+                    catch (const std::out_of_range&)
+                    {
+                        std::cout << TOO_BIG;
+                    } 
                 }
                 else
                 {
@@ -103,7 +119,7 @@ int main (){
             }
             else
             {
-                std::cout << NO_TEXT;
+                std::cout << NO_SPACE;
             }
         }
 
