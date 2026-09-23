@@ -43,6 +43,7 @@ int main (){
     // input loop from here
     std::string input;
     std::string setTextParameter = "none given yet";
+    int unvalidatedSpeed = 0;
     bool exitFlag = true;
 
     // state variables
@@ -88,7 +89,7 @@ int main (){
 
                     try
                     {
-                        refreshSpeed = std::stoi(speedParameter, &nonNumIndex);
+                        unvalidatedSpeed = std::stoi(speedParameter, &nonNumIndex);
 
                         if (nonNumIndex != speedParameter.size())
                         {
@@ -100,6 +101,7 @@ int main (){
                         }
                         else
                         {
+                            refreshSpeed = unvalidatedSpeed;
                             std::cout << "Marquee speed set to: " << refreshSpeed << "ms\n";
                         }   
                     }
