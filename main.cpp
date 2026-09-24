@@ -82,8 +82,8 @@ int main (){
     // state variables
     std::mutex marqueeMutex;
     std::string marquee = "not set yet";
-    std:atomic<bool> marqueeRunning = false;
-    std:atomic<int> refreshSpeed = 1000; // ms
+    std::atomic<bool> marqueeRunning = false;
+    std::atomic<int> refreshSpeed = 1000; // ms
 
     // string outputs
     const std::string PROMPT = "\nCommand> ";
