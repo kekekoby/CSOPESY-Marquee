@@ -26,8 +26,9 @@ void marqueeLoop(std::atomic<bool>* marqueeRunning, std::atomic<int>* refreshSpe
 {
     int position = 0;
 
-    while (!(*exitFlag))
+    while (*exitFlag)
     {
+
         if (*marqueeRunning)
         {
             std::string textToShow;
@@ -39,7 +40,7 @@ void marqueeLoop(std::atomic<bool>* marqueeRunning, std::atomic<int>* refreshSpe
             if (!textToShow.empty())
             {
                 std::string rotated = textToShow.substr(position) + " " + textToShow.substr(0, position);
-                std::cout << "\r" << rotated << std::flush;
+                std::cout << "\n" << rotated << std::flush;
 
                 position = (position + 1) % textToShow.size();
             }
