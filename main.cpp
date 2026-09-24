@@ -21,6 +21,34 @@ void updateMarquee(std::string newText, std::string* marquee, std::mutex* marque
     *marquee = newText;
 }
 
+void marqueeLoop(std::atomic<bool>* marqueeRunning, std::atomic<int>* refreshSpeedMs,
+    std::string* marquee, std::mutex* marqueeMutex, std::atomic<bool>* exitFlag)
+{
+    int position = 0;
+
+    while (!(*exitFlag))
+    {
+        if (*marqueeRunning)
+        {
+            std::string textToShow;
+            { // keeping this as a {} so that the mutex lock is only during the marquee content retrieval
+                std::lock_guard<std::mutex> lock(*marqueeMutex);
+                textToShow = *marquee;
+            }
+
+            if (!textToShow.empty())
+            {
+                std::string rotated = textToShow.substr(position) + " " + textToShow.substr(0, position);
+                std::cout << "\r" << rotated << std::flush;
+
+                position = (position + 1) % textToShow.size();
+            }
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(*refreshSpeedMs));
+    }
+}
+
 int main (){
 
     std::vector<std::string> developers = {"Hizon, Allen", "Infante, Charles", "Luna, Jacoba", "Marquez, Miguel"};
@@ -49,7 +77,7 @@ int main (){
     std::string input;
     std::string setTextParameter = "none given yet";
     int unvalidatedSpeed = 0;
-    bool exitFlag = true;
+    std::atomic<bool> exitFlag(true);
 
     // state variables
     std::mutex marqueeMutex;
