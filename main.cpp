@@ -93,6 +93,9 @@ int main (){
     const std::string TOO_BIG = "Error: Number is too big!\n";
     const std::string NOT_POSITIVE = "Error: Input must be a proper non-negative number.\n";
 
+    // le thread begin
+    std::thread marqueeThread(marqueeLoop, &marqueeRunning, &refreshSpeed, &marquee, &marqueeMutex, &exitFlag);
+
     do
     {
         std::cout << PROMPT;
@@ -191,6 +194,8 @@ int main (){
 
     } while (exitFlag);
     // input loop until here
+
+    marqueeThread.join(); // waits until marquee thread finishes 
 
     // termination from here
     std::cout << "Terminating console...";
