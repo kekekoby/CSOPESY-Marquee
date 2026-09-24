@@ -1,6 +1,10 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <thread>
+#include <mutex>
+#include <atomic>
+#include <chrono>
 
 void displayCommands(std::vector<std::string> commands)
 {
@@ -10,9 +14,10 @@ void displayCommands(std::vector<std::string> commands)
     }
 }
 
-void updateMarquee(std::string newText, std::string* marquee)
+void updateMarquee(std::string newText, std::string* marquee, std::mutex* marqueeMutex)
 {
     std::cout << "Text saved for marquee: " << newText << '\n';
+    std::lock_guard<std::mutex> lock(*marqueeMutex);
     *marquee = newText;
 }
 
@@ -47,9 +52,10 @@ int main (){
     bool exitFlag = true;
 
     // state variables
+    std::mutex marqueeMutex;
     std::string marquee = "not set yet";
-    bool marqueeRunning = false;
-    int refreshSpeed = 1000; // ms
+    std:atomic<bool> marqueeRunning = false;
+    std:atomic<int> refreshSpeed = 1000; // ms
 
     // string outputs
     const std::string PROMPT = "\nCommand> ";
@@ -132,7 +138,7 @@ int main (){
                 if (input.size() > 9)
                 {
                     setTextParameter = input.substr(9);
-                    updateMarquee(setTextParameter, &marquee);
+                    updateMarquee(setTextParameter, &marquee, &marqueeMutex);
                 }
                 else
                 {
