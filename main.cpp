@@ -103,7 +103,8 @@ void updateMarquee(std::string newText, std::string *marquee, std::mutex *marque
 
 void marqueeLoop(std::atomic<bool> *marqueeRunning, std::atomic<int> *refreshSpeedMs,
                  std::string *marquee, std::mutex *marqueeMutex, std::mutex *printMutex,
-                 std::atomic<bool> *exitFlag, std::string *inputBuffer, std::string *statusLine) {
+                 std::atomic<bool> *exitFlag, std::string *inputBuffer, std::string *statusLine,
+                 const std::string *greeting) {
     int position = 0;
 
     const std::string CLEAR_SCREEN = "\033[2J\033[H";
@@ -124,7 +125,7 @@ void marqueeLoop(std::atomic<bool> *marqueeRunning, std::atomic<int> *refreshSpe
                 std::string rotated =
                     textToShow.substr(position) + " " + textToShow.substr(0, position);
 
-                std::cout << CLEAR_SCREEN << rotated << "\n"
+                std::cout << CLEAR_SCREEN << *greeting << "\n\n" << rotated << "\n\n"
                           << PROMPT << *inputBuffer << "\0337" // save cursor pos
                           << "\n"
                           << *statusLine // print command output
@@ -208,15 +209,12 @@ int main() {
         "exit - terminates the console"};
 
     // greet from here
-    std::cout << "Welcome to CSOPESY!" << "\n\n";
+    std::string greeting = "Welcome to CSOPESY!\n\nGroup developer:\n";
+    for (const std::string &dev : developers)
+        greeting += dev + "\n";
+    greeting += "\nVersion date: 2026-09-28\n";
 
-    std::cout << "Group developer:" << '\n';
-    for (std::string dev : developers) {
-        std::cout << dev << '\n';
-    }
-    std::cout << '\n';
-
-    std::cout << "Version date: 2026-09-18" << '\n';
+    std::cout << greeting;
     // greet until here
 
     // input loop from here
@@ -249,7 +247,7 @@ int main() {
 
     // le thread begin
     std::thread marqueeThread(marqueeLoop, &marqueeRunning, &refreshSpeed, &marquee, &marqueeMutex,
-                              &printMutex, &exitFlag, &inputBuffer, &statusLine);
+                              &printMutex, &exitFlag, &inputBuffer, &statusLine, &greeting);
     std::thread inputThread(inputLoop, &inputBuffer, &commandQueue, &queueMutex, &printMutex,
                             &exitFlag);
     showPrompt(&inputBuffer, &printMutex);
