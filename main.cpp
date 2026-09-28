@@ -1,13 +1,62 @@
 #include <atomic>
 #include <cctype>
 #include <chrono>
+
+#ifdef _WIN32
 #include <conio.h>
+#include <windows.h>
+#else
+#include <sys/select.h>
+#include <termios.h>
+#include <unistd.h>
+#include <csignal>
+#endif
+
 #include <iostream>
 #include <mutex>
 #include <queue>
 #include <string>
 #include <thread>
 #include <vector>
+
+#ifdef _WIN32
+inline bool kbhit_() { return _kbhit(); }
+inline int getch_() { return _getch(); }
+
+struct Terminal {
+    Terminal() {
+        HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+        DWORD mode = 0;
+        if (GetConsoleMode(h, &mode))
+            SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+    }
+};
+#else
+static termios g_orig;
+
+inline bool kbhit_() {
+    timeval tv{0, 0};
+    fd_set fds;
+    FD_ZERO(&fds);
+    FD_SET(STDIN_FILENO, &fds);
+    return select(STDIN_FILENO + 1, &fds, nullptr, nullptr, &tv) > 0;
+}
+
+inline int getch_() {
+    unsigned char c;
+    return read(STDIN_FILENO, &c, 1) == 1 ? c : -1;
+}
+
+struct Terminal {
+    Terminal() {
+        tcgetattr(STDIN_FILENO, &g_orig);
+        termios raw = g_orig;
+        raw.c_lflag &= ~(ICANON | ECHO);
+        tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    }
+    ~Terminal() { tcsetattr(STDIN_FILENO, TCSANOW, &g_orig); }
+};
+#endif
 
 constexpr int POLL_RATE = 10;
 // experiment with diff poll rates (ms)
@@ -94,22 +143,32 @@ void inputLoop(std::string *inputBuffer, std::queue<std::string> *commandQueue,
                std::mutex *queueMutex, std::mutex *printMutex, std::atomic<bool> *exitFlag) {
 
     while (!*exitFlag) {
-        while (_kbhit()) {
-            int ch = _getch();
+        while (kbhit_()) {
+            int ch = getch_();
+            if (ch == -1) break;
 
             std::lock_guard<std::mutex> printLock(*printMutex);
 
-            if (ch == 0 || ch == 224) // for arrow / function keys you need to call getch twice
-            {
-                _getch();
-            } else if (ch == '\r') {
+        #ifdef _WIN32
+            if (ch == 0 || ch == 224) {
+                getch_();
+                continue;
+            }
+        #else
+            if (ch == 27) { // arrow keys arrive as ESC [ A, so swallow the rest
+                while (kbhit_()) getch_();
+                continue;
+            }
+        #endif
+
+            if (ch == '\r' || ch == '\n') {
                 std::cout << "\n" << std::flush;
                 {
                     std::lock_guard<std::mutex> qLock(*queueMutex);
                     commandQueue->push(*inputBuffer);
                 }
                 inputBuffer->clear();
-            } else if (ch == '\b') {
+            } else if (ch == '\b' || ch == 127) { // 127 is Backspace on Linux
                 if (!inputBuffer->empty()) {
                     inputBuffer->pop_back();
                     std::cout << "\b \b" << std::flush;
@@ -124,7 +183,19 @@ void inputLoop(std::string *inputBuffer, std::queue<std::string> *commandQueue,
     }
 }
 
+#ifndef _WIN32
+void onSigint(int) {
+    std::signal(SIGINT, onSigint);
+    tcsetattr(STDIN_FILENO, TCSANOW, &g_orig);
+    _exit(0);
+}
+#endif
+
 int main() {
+    Terminal terminal; // sets raw mode on Linux, enables ANSI on Windows
+    #ifndef _WIN32
+        std::signal(SIGINT, onSigint);
+    #endif
 
     std::vector<std::string> developers = {"Hizon, Allen", "Infante, Charles", "Luna, Jacoba",
                                            "Marquez, Miguel"};
