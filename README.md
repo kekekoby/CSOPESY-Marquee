@@ -2,10 +2,10 @@
 In partial fulfillment for AY2026-2027 Term 1 CSOPESY under DLSU CCS.
 
 ## Members:
-Hizon, Allen
-Infante, Charles
-Luna, Jacoba
-Marquez, Miguel
+- Hizon, Allen
+- Infante, Charles
+- Luna, Jacoba
+- Marquez, Miguel
 
 ## Short Description:
 A OS Marquee Console made in C++.
