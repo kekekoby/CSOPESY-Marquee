@@ -19,6 +19,9 @@
 #include <thread>
 #include <vector>
 
+#include <algorithm>
+#include <fstream>
+
 #ifdef _WIN32
 inline bool kbhit_() { return _kbhit(); }
 inline int getch_() { return _getch(); }
@@ -58,14 +61,41 @@ struct Terminal {
 };
 #endif
 
-constexpr int POLL_RATE = 10;
-// experiment with diff poll rates (ms)
+constexpr int DEFAULT_POLL_RATE = 10; // if config.txt is missing or invalid
 
-/* common monitor refresh rates
-    30 hz = 33 ms
-    60 hz = 16 ms 
-    144 hz = 7 ms
-*/
+// reads config.txt. accepts either "POLL_RATE=10" or just "10"
+int loadPollRate(const std::string &path, int defaultValue) {
+    std::ifstream file(path);
+    if (!file)
+        return defaultValue;
+
+    std::string line;
+    while (std::getline(file, line)) {
+        line.erase(std::remove_if(line.begin(), line.end(),
+                                  [](unsigned char c) { return std::isspace(c); }),
+                   line.end());
+        if (line.empty() || line[0] == '#')
+            continue;
+
+        size_t eq = line.find('=');
+        if (eq != std::string::npos) {
+            if (line.substr(0, eq) != "POLL_RATE")
+                continue;
+            line = line.substr(eq + 1);
+        }
+
+        try {
+            size_t idx;
+            int value = std::stoi(line, &idx);
+            if (idx == line.size() && value > 0)
+                return value;
+        } catch (...) {
+        }
+        return defaultValue;
+    }
+    return defaultValue;
+}
+
 const std::string PROMPT = "\nCommand> ";
 // check if we can use globals
 
@@ -141,7 +171,8 @@ void marqueeLoop(std::atomic<bool> *marqueeRunning, std::atomic<int> *refreshSpe
 }
 
 void inputLoop(std::string *inputBuffer, std::queue<std::string> *commandQueue,
-               std::mutex *queueMutex, std::mutex *printMutex, std::atomic<bool> *exitFlag) {
+               std::mutex *queueMutex, std::mutex *printMutex, std::atomic<bool> *exitFlag,
+               int pollRate) {
 
     while (!*exitFlag) {
         while (kbhit_()) {
@@ -180,7 +211,7 @@ void inputLoop(std::string *inputBuffer, std::queue<std::string> *commandQueue,
             }
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(POLL_RATE));
+        std::this_thread::sleep_for(std::chrono::milliseconds(pollRate));
     }
 }
 
@@ -245,16 +276,18 @@ int main() {
         setStatus(msg, &statusLine, &marqueeRunning, &inputBuffer, &printMutex);
     };
 
+    const int pollRate = loadPollRate("config.txt", DEFAULT_POLL_RATE);
+
     // le thread begin
     std::thread marqueeThread(marqueeLoop, &marqueeRunning, &refreshSpeed, &marquee, &marqueeMutex,
                               &printMutex, &exitFlag, &inputBuffer, &statusLine, &greeting);
     std::thread inputThread(inputLoop, &inputBuffer, &commandQueue, &queueMutex, &printMutex,
-                            &exitFlag);
+                        &exitFlag, pollRate);
     showPrompt(&inputBuffer, &printMutex);
 
     do {
         if (!popCommand(commandQueue, queueMutex, input)) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(POLL_RATE));
+            std::this_thread::sleep_for(std::chrono::milliseconds(pollRate));
             continue;
         }
 

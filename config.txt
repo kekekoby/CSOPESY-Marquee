@@ -1,0 +1,6 @@
+POLL_RATE=67
+# experiment with diff poll rates (ms)
+# common monitor refresh rates
+#    30 hz = 33 ms
+#    60 hz = 16 ms 
+#    144 hz = 7 ms
