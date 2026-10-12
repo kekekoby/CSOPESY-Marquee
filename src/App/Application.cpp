@@ -18,6 +18,8 @@
 #include "UI/BootUp.h"
 #include "UI/Taskbar.h"
 #include "UI/TaskManager.h"
+#include "UI/ImageViewer.h"
+#include "UI/FileManager.h"
 
 static void glfw_error_callback(int error, const char *description) {
     fprintf(stderr, "GLFW Error %d: %s\n", error, description);
@@ -138,21 +140,11 @@ void Application::RenderUI()
             }
 
             if (show_file_manager) {
-                if (ImGui::Begin("File Manager", &show_file_manager)) {
-                    ImGui::Text("File Manager content...");
-                }
-                ImGui::End();
-
-                // FileManager::Render(&show_file_manager);
+                FileManager::Render(&show_file_manager);
             }
 
             if (show_image_viewer) {
-                if (ImGui::Begin("Image Viewer", &show_image_viewer)) {
-                    ImGui::Text("Image Viewer content...");
-                }
-                ImGui::End();
-
-                // ImageViewer::Render(&show_image_viewer);
+                ImageViewer::Render(&show_image_viewer);
             }
 
             if (show_task_manager) {
@@ -173,7 +165,7 @@ void Application::Run() {
     while (!glfwWindowShouldClose(m_window)) {
         glfwPollEvents();
 
-        // Optional: Pause updates if window is minimized to save CPU/GPU
+        // Pause updates if window is minimized to save CPU/GPU
         if (glfwGetWindowAttrib(m_window, GLFW_ICONIFIED) != 0) {
             ImGui_ImplGlfw_Sleep(10);
             continue;

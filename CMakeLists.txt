@@ -59,6 +59,13 @@ set(APP_SOURCES
     src/UI/BootUp.h
     src/UI/Taskbar.cpp
     src/UI/Taskbar.h
+    src/UI/TaskManager.h 
+    src/UI/TaskManager.cpp
+    src/UI/ImageViewer.h
+    src/UI/ImageViewer.cpp
+    src/UI/FileManager.h
+    src/UI/FileManager.cpp
+
 )
 
 # Build main application executable
@@ -72,3 +79,9 @@ target_include_directories(myapp PRIVATE
     ${stb_SOURCE_DIR}
 )
 target_compile_definitions(myapp PRIVATE PROJECT_DIR="${CMAKE_SOURCE_DIR}")
+
+add_custom_command(TARGET myapp POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_SOURCE_DIR}/src/Assets
+    $<TARGET_FILE_DIR:myapp>/Assets
+)
