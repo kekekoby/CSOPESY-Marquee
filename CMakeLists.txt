@@ -57,6 +57,8 @@ set(APP_SOURCES
     src/App/Application.h
     src/UI/BootUp.cpp
     src/UI/BootUp.h
+    src/UI/Taskbar.cpp
+    src/UI/Taskbar.h
 )
 
 # Build main application executable
@@ -66,6 +68,7 @@ target_include_directories(myapp PRIVATE
     src
     src/App
     src/UI
+    src/Assets
     ${stb_SOURCE_DIR}
 )
 target_compile_definitions(myapp PRIVATE PROJECT_DIR="${CMAKE_SOURCE_DIR}")

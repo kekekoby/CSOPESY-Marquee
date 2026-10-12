@@ -1,55 +1,80 @@
-#include <imgui.h>
 #include "BootUp.h"
+#include <imgui.h>
 
-namespace BootUp
-{
-	void Render(AppState& state)
-	{
-        ImGuiViewport *viewport = ImGui::GetMainViewport();
-        ImGui::SetNextWindowPos(viewport->WorkPos);
-        ImGui::SetNextWindowSize(viewport->WorkSize);
+namespace BootUp {
+void Render(AppState &state) {
+    ImGuiViewport *viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->WorkPos);
+    ImGui::SetNextWindowSize(viewport->WorkSize);
 
-        ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove
-                               | ImGuiWindowFlags_NoSavedSettings
-                               | ImGuiWindowFlags_NoBringToFrontOnFocus;
+    ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove
+                           | ImGuiWindowFlags_NoSavedSettings
+                           | ImGuiWindowFlags_NoBringToFrontOnFocus;
 
-        ImGui::Begin("BootUpScreen", nullptr, flags);
+    ImGui::Begin("BootUpScreen", nullptr, flags);
 
-        // Center content vertically
-        ImGui::SetCursorPosY(viewport->WorkSize.y * 0.4f);
+    // Center content vertically
+    ImGui::SetCursorPosY(viewport->WorkSize.y * 0.38f);
 
-        // Center title text
-        float windowWidth = ImGui::GetWindowWidth();
-        const char *title = "NIS&ME.OS - Loading System...";
-        float textWidth = ImGui::CalcTextSize(title).x;
-        ImGui::SetCursorPosX((windowWidth - textWidth) * 0.5f);
-        ImGui::Text("%s", title);
+    // Get usable content width (automatically accounts for window padding)
+    float contentWidth = ImGui::GetContentRegionAvail().x;
 
-        ImGui::Spacing();
-        ImGui::Spacing();
+    // Center title text
+    const char *title = "NIS&ME.OS - Loading System...";
+    float textWidth = ImGui::CalcTextSize(title).x;
+    ImGui::SetCursorPosX((contentWidth - textWidth) * 0.5f);
+    ImGui::Text("%s", title);
 
-        // Placebo loader progress bar
-        static float progress = 0.0f;
-        progress += ImGui::GetIO().DeltaTime * 0.5f; // Fills up in ~2 seconds
-        if (progress > 1.0f)
-            progress = 1.0f;
+    ImGui::Spacing();
+    ImGui::Spacing();
 
-        float barWidth = 400.0f;
-        ImGui::SetCursorPosX((windowWidth - barWidth) * 0.5f);
-        ImGui::ProgressBar(progress, ImVec2(barWidth, 25.0f), "Loading Kernel & Modules...");
+    // Placebo loader progress bar
+    static float progress = 0.0f;
+    progress += ImGui::GetIO().DeltaTime * 0.5f; // Fills up in ~2 seconds
+    if (progress > 1.0f)
+        progress = 1.0f;
 
-        // Once loader hits 100%, show the "Enter OS" button
-        if (progress >= 1.0f) {
-            ImGui::Spacing();
-            ImGui::Spacing();
-            float btnWidth = 160.0f;
-            ImGui::SetCursorPosX((windowWidth - btnWidth) * 0.5f);
-            if (ImGui::Button("Enter OS", ImVec2(btnWidth, 40.0f))) {
-                state = AppState::DESKTOP;
-                progress = 0.0f; // Reset for next time if needed
+    float barWidth = 400.0f;
+    float barHeight = 25.0f;
+
+    ImGui::SetCursorPosX((contentWidth - barWidth) * 0.5f);
+
+    // Remember the cursor position before drawing the progress bar
+    ImVec2 cursorpos = ImGui::GetCursorScreenPos();
+
+    // Draw the progress bar with an empty overlay string
+    ImGui::ProgressBar(progress, ImVec2(barWidth, barHeight), "");
+
+    // Calculate text size and center it over the progress bar's bounding box
+    const char *loadingText = "Loading Kernel & Modules...";
+    ImVec2 textSize = ImGui::CalcTextSize(loadingText);
+
+    ImGui::SetCursorScreenPos(ImVec2(cursorpos.x + (barWidth - textSize.x) * 0.5f,
+                                     cursorpos.y + (barHeight - textSize.y) * 0.5f));
+
+    // Render the text statically over the bar
+    ImGui::Text("%s", loadingText);
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+    ImGui::Spacing();
+
+    // Button dimensions
+    float btnWidth = 160.0f;
+    float btnHeight = 40.0f;
+    ImGui::SetCursorPosX((contentWidth - btnWidth) * 0.5f);
+
+    // Once loader hits 100%, show the "Enter OS" button.
+    // Otherwise, render a dummy element of the same size to prevent layout shifts.
+    if (progress >= 1.0f) {
+        if (ImGui::Button("Enter OS", ImVec2(btnWidth, btnHeight))) {
+            state = AppState::DESKTOP;
+            progress = 0.0f; // Reset for next time if needed
         }
+    } else {
+        ImGui::Dummy(ImVec2(btnWidth, btnHeight));
     }
 
     ImGui::End();
-	}
 }
+} // namespace BootUp

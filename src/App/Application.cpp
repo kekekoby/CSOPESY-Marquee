@@ -9,10 +9,14 @@
 #endif
 #include <GLFW/glfw3.h>
 #include <stdexcept>
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
 
 // directory imports
 #include "Application.h"
 #include "UI/BootUp.h"
+#include "UI/Taskbar.h"
 
 static void glfw_error_callback(int error, const char *description) {
     fprintf(stderr, "GLFW Error %d: %s\n", error, description);
@@ -61,6 +65,26 @@ Application::Application() {
     // Setup Platform/Renderer backends
     ImGui_ImplGlfw_InitForOpenGL(m_window, true);
     ImGui_ImplOpenGL3_Init(glsl_version);
+
+    // --- LOAD WALLPAPER TEXTURE ---
+    int img_width, img_height, channels;
+    
+    unsigned char *img_data =
+        stbi_load("Assets/wallpaper.jpg", &img_width, &img_height, &channels, 4);
+
+    if (img_data) {
+        glGenTextures(1, &wallpaperTexture);
+        glBindTexture(GL_TEXTURE_2D, wallpaperTexture);
+
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img_width, img_height, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                     img_data);
+        stbi_image_free(img_data);
+    }
 }
 
 Application::~Application()
@@ -91,7 +115,7 @@ void Application::RenderUI()
 
     // Window flags
     ImGuiWindowFlags window_flags =
-ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings
+        ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings
         | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus;
 
 
@@ -100,15 +124,42 @@ ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSav
         case AppState::BOOTUP:
             BootUp::Render(current_state);
             break;
+
         case AppState::DESKTOP:
-            ImGui::Begin("NIS&ME OS");
-            ImGui::Text("How burtiful.");
-
-            if (ImGui::Button("PWR")) {
-                Application::~Application();
+            ImGui::Begin("NIS&ME OS", nullptr, window_flags);
+            
+            if (wallpaperTexture != 0) {
+                ImVec2 window_pos = ImGui::GetWindowPos();
+                ImVec2 window_size = ImGui::GetWindowSize();
+                ImGui::GetWindowDrawList()->AddImage(
+                    (void *)(intptr_t)wallpaperTexture, window_pos,
+                    ImVec2(window_pos.x + window_size.x, window_pos.y + window_size.y));
             }
-            ImGui::End();
 
+            if (show_file_manager) {
+                if (ImGui::Begin("File Manager", &show_file_manager)) {
+                    ImGui::Text("File Manager content...");
+                }
+                ImGui::End();
+            }
+
+            if (show_image_viewer) {
+                if (ImGui::Begin("Image Viewer", &show_image_viewer)) {
+                    ImGui::Text("Image Viewer content...");
+                }
+                ImGui::End();
+            }
+
+            if (show_task_manager) {
+                if (ImGui::Begin("Task Manager", &show_task_manager)) {
+                    ImGui::Text("Task Manager content...");
+                }
+                ImGui::End();
+            }
+
+            Taskbar::Render(current_state, m_window, *this);
+
+            ImGui::End();
             break;
     }
 }
