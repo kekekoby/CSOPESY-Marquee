@@ -17,6 +17,7 @@
 #include "Application.h"
 #include "UI/BootUp.h"
 #include "UI/Taskbar.h"
+#include "UI/TaskManager.h"
 
 static void glfw_error_callback(int error, const char *description) {
     fprintf(stderr, "GLFW Error %d: %s\n", error, description);
@@ -141,6 +142,8 @@ void Application::RenderUI()
                     ImGui::Text("File Manager content...");
                 }
                 ImGui::End();
+
+                // FileManager::Render(&show_file_manager);
             }
 
             if (show_image_viewer) {
@@ -148,13 +151,12 @@ void Application::RenderUI()
                     ImGui::Text("Image Viewer content...");
                 }
                 ImGui::End();
+
+                // ImageViewer::Render(&show_image_viewer);
             }
 
             if (show_task_manager) {
-                if (ImGui::Begin("Task Manager", &show_task_manager)) {
-                    ImGui::Text("Task Manager content...");
-                }
-                ImGui::End();
+                TaskManager::Render(&show_task_manager);
             }
 
             Taskbar::Render(current_state, m_window, *this);
