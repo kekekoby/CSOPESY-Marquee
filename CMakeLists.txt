@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(myapp LANGUAGES CXX)
+project(NISANDME_OPESY LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -69,19 +69,19 @@ set(APP_SOURCES
 )
 
 # Build main application executable
-add_executable(myapp ${APP_SOURCES})
-target_link_libraries(myapp PRIVATE imgui)
-target_include_directories(myapp PRIVATE
+add_executable(NISANDME_OPESY ${APP_SOURCES})
+target_link_libraries(NISANDME_OPESY PRIVATE imgui)
+target_include_directories(NISANDME_OPESY PRIVATE
     src
     src/App
     src/UI
     src/Assets
     ${stb_SOURCE_DIR}
 )
-target_compile_definitions(myapp PRIVATE PROJECT_DIR="${CMAKE_SOURCE_DIR}")
+target_compile_definitions(NISANDME_OPESY PRIVATE PROJECT_DIR="${CMAKE_SOURCE_DIR}")
 
-add_custom_command(TARGET myapp POST_BUILD
+add_custom_command(TARGET NISANDME_OPESY POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     ${CMAKE_SOURCE_DIR}/src/Assets
-    $<TARGET_FILE_DIR:myapp>/Assets
+    $<TARGET_FILE_DIR:NISANDME_OPESY>/Assets
 )
