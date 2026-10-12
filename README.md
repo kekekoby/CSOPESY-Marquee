@@ -8,22 +8,50 @@ In partial fulfillment for AY2026-2027 Term 1 CSOPESY under DLSU CCS.
 - Marquez, Miguel
 
 ## Short Description:
-A OS Marquee Console made in C++.
+An emulation of a Desktop-Style OS GUI made in C++.
+Made using C++ 17, [Dear ImGui](https://github.com/ocornut/imgui), OpenGL3, and GLFW.
+
+## Project Directory
+```
+CSOPESY-Marquee/
+├── build/                      # Build output directory
+├── src/
+│   ├── App/                    # Primary application logic
+│   │   ├── Application.cpp
+│   │   └── Application.h
+│   ├── Assets/                 # Various asset/s used
+│   │   └── wallpaper.jpg
+│   ├── UI/                     # Modules for the Application
+│   │   ├── BootUp.cpp
+│   │   ├── BootUp.h
+│   │   ├── FileManager.cpp
+│   │   ├── FileManager.h
+│   │   ├── ImageViewer.cpp
+│   │   ├── ImageViewer.h
+│   │   ├── TaskManager.cpp
+│   │   ├── TaskManager.h
+│   │   ├── taskbar.cpp
+│   │   └── taskbar.h
+│   └── main.cpp                # Primary entry point
+├── .gitignore
+├── CMakeLists.txt
+├── config.txt
+└── README.md
+```
+
+## Requirements:
+- CMake 3.16 or later;
+- C++ 17 or later;
+- A C++ compiler compatible with C++17. (ex. MSVC/G++/Clang)
+- A Graphics Driver capable of running OpenGL 3.
 
 ## How to Run:
 1. Clone this repository via `git clone https://github.com/kekekoby/CSOPESY-Marquee`
 2. Compile and execute via the following steps in the Command Line:
-  ```
-  > g++ -std=c++17 -pthread main.cpp -o main
-  > ./main
+  ```bash
+  > cmake -S . -B build
+  > cmake --build build --config Release
+  > cd build/Release
+  > ./NISANDME_OPESY
   ```
 
-## Console Commands
-| Command      | Short Desc.      |
-| ------------- | ------------- |
-| help | Get the list of commands. |
-| start_marquee | Starts the marquee animation. |
-| stop_marquee | Stops the marquee animation. |
-| set_text | Set the marquee text. |
-| set_speed | Set the marquee scroll speed. |
-| exit | Exit the emulator. |
